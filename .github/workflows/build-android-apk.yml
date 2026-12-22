@@ -1,7 +1,7 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch: # Ti permette di avviarlo con un clic
+  workflow_dispatch:
 
 jobs:
   build:
@@ -9,13 +9,18 @@ jobs:
 
     steps:
     - name: Scarica il codice
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
 
     - name: Configura Java JDK 17
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: '17'
         distribution: 'temurin'
+
+    - name: Accetta licenze e installa NDK 29
+      run: |
+        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+        $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;29.0.13113456"
 
     - name: Prepara configurazione locale
       run: echo "DEBUG_PREMIUM=true" > android/local.properties
@@ -27,7 +32,8 @@ jobs:
         ./gradlew assembleDebug
 
     - name: Carica l'APK pronto
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: LLM-Hub-Debug-APK
         path: android/app/build/outputs/apk/debug/*.apk
+
